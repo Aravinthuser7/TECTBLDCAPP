@@ -106,6 +106,9 @@
     <Compile Include="Sensor.xaml.cs">
       <DependentUpon>Sensor.xaml</DependentUpon>
     </Compile>
+    <Compile Include="CamTransControl.xaml.cs">
+      <DependentUpon>CamTransControl.xaml</DependentUpon>
+    </Compile>
     <Compile Include="ZMP_MODE.xaml.cs">
       <DependentUpon>ZMP_MODE.xaml</DependentUpon>
     </Compile>
@@ -177,6 +180,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Sensor.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="CamTransControl.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

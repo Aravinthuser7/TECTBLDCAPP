@@ -123,23 +123,6 @@
                         <TextBlock Text="Blink&amp;Wink" FontWeight="Bold" FontFamily="Consolas" FontSize="9" Foreground="{StaticResource AccentBrush}"/>
                     </StackPanel>
 
-                    <Grid Margin="0,0,0,8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="70"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="IP address" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource AccentBrush}"  VerticalAlignment="Center" Height="15"/>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBox x:Name="TcpIpOctet1_BW" Width="31" MaxLength="3" Style="{StaticResource RoundedIpBox}" TextAlignment="Center" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource AccentBrush}" Height="23" Text="192" BorderBrush="#C0C9D8" BorderThickness="1" IsReadOnly="True"/>
-                            <TextBlock Text="." FontFamily="Consolas" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="3,0"/>
-                            <TextBox x:Name="TcpIpOctet2_BW" Width="31" MaxLength="3" Style="{StaticResource RoundedIpBox}" TextAlignment="Center" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource AccentBrush}" Height="23" Text="168" BorderBrush="#C0C9D8" BorderThickness="1" IsReadOnly="True"/>
-                            <TextBlock Text="." FontFamily="Consolas" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="3,0"/>
-                            <TextBox x:Name="TcpIpOctet3_BW" Width="31" MaxLength="3" Style="{StaticResource RoundedIpBox}" TextAlignment="Center" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource AccentBrush}" Height="23" Text="1"  BorderBrush="#C0C9D8" BorderThickness="1"/>
-                            <TextBlock Text="." FontFamily="Consolas" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="3,0"/>
-                            <TextBox x:Name="TcpIpOctet4_BW" Width="31" MaxLength="3" Style="{StaticResource RoundedIpBox}" TextAlignment="Center" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource AccentBrush}" Height="23" Text="20"  BorderBrush="#C0C9D8" BorderThickness="1"/>
-                        </StackPanel>
-                    </Grid>
-
                     <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                         <Button x:Name="TripleStateButton" IsEnabled = "false" Style="{StaticResource LockableSetButton}" Click="TripleStateButton_Click" Content="ON" Height="30" Width="70" HorizontalAlignment="Left" Margin="0,0,10,0">
                       

@@ -310,10 +310,40 @@ namespace BLDC_Demo.Models
 
         // Sensor configuration as the card reports it (echo of 0x0061-0x0064). -1 = not received yet.
         private int _leftSensorNpn = -1, _leftSensorNc = -1, _rightSensorNpn = -1, _rightSensorNc = -1;
-        public int LeftSensorNpn { get => _leftSensorNpn; set { _leftSensorNpn = value; OnPropertyChanged(nameof(LeftSensorNpn)); } }   // 1 = NPN, 0 = PNP
-        public int LeftSensorNc { get => _leftSensorNc; set { _leftSensorNc = value; OnPropertyChanged(nameof(LeftSensorNc)); } }    // 1 = NC,  0 = NO
+
+        // CAM / TRANS station (echo of 0x01A0-0x01A9, status 0x01B0-0x01B3). -1 = not received yet.
+        private int _camEnable = -1;
+        public int CamEnable { get => _camEnable; set { _camEnable = value; OnPropertyChanged(nameof(CamEnable)); } }
+        private int _camIsRight = -1;
+        public int CamIsRight { get => _camIsRight; set { _camIsRight = value; OnPropertyChanged(nameof(CamIsRight)); } }
+        private int _camTransRev = -1;
+        public int CamTransRev { get => _camTransRev; set { _camTransRev = value; OnPropertyChanged(nameof(CamTransRev)); } }
+        private int _camTransMs = -1;
+        public int CamTransMs { get => _camTransMs; set { _camTransMs = value; OnPropertyChanged(nameof(CamTransMs)); } }
+        private int _camTimeoutMs = -1;
+        public int CamTimeoutMs { get => _camTimeoutMs; set { _camTimeoutMs = value; OnPropertyChanged(nameof(CamTimeoutMs)); } }
+        private int _camInBox = -1;
+        public int CamInBox { get => _camInBox; set { _camInBox = value; OnPropertyChanged(nameof(CamInBox)); } }
+        private int _camInHome = -1;
+        public int CamInHome { get => _camInHome; set { _camInHome = value; OnPropertyChanged(nameof(CamInHome)); } }
+        private int _camInUp = -1;
+        public int CamInUp { get => _camInUp; set { _camInUp = value; OnPropertyChanged(nameof(CamInUp)); } }
+        private int _camInDown = -1;
+        public int CamInDown { get => _camInDown; set { _camInDown = value; OnPropertyChanged(nameof(CamInDown)); } }
+        private int _camActiveMask = -1;
+        public int CamActiveMask { get => _camActiveMask; set { _camActiveMask = value; OnPropertyChanged(nameof(CamActiveMask)); } }
+        private int _camState = -1;
+        public int CamState { get => _camState; set { _camState = value; OnPropertyChanged(nameof(CamState)); } }
+        private int _camInputs = -1;
+        public int CamInputs { get => _camInputs; set { _camInputs = value; OnPropertyChanged(nameof(CamInputs)); } }
+        private int _camFault = -1;
+        public int CamFault { get => _camFault; set { _camFault = value; OnPropertyChanged(nameof(CamFault)); } }
+        private int _camCycles = -1;
+        public int CamCycles { get => _camCycles; set { _camCycles = value; OnPropertyChanged(nameof(CamCycles)); } }
+        public int LeftSensorNpn  { get => _leftSensorNpn;  set { _leftSensorNpn  = value; OnPropertyChanged(nameof(LeftSensorNpn)); } }   // 1 = NPN, 0 = PNP
+        public int LeftSensorNc   { get => _leftSensorNc;   set { _leftSensorNc   = value; OnPropertyChanged(nameof(LeftSensorNc)); } }    // 1 = NC,  0 = NO
         public int RightSensorNpn { get => _rightSensorNpn; set { _rightSensorNpn = value; OnPropertyChanged(nameof(RightSensorNpn)); } }  // 1 = NPN, 0 = PNP
-        public int RightSensorNc { get => _rightSensorNc; set { _rightSensorNc = value; OnPropertyChanged(nameof(RightSensorNc)); } }   // 1 = NC,  0 = NO
+        public int RightSensorNc  { get => _rightSensorNc;  set { _rightSensorNc  = value; OnPropertyChanged(nameof(RightSensorNc)); } }   // 1 = NC,  0 = NO
 
         private int _rightMotorHallTypeIndex;
         public int RightMotorHallTypeIndex { get => _rightMotorHallTypeIndex; set { _rightMotorHallTypeIndex = value; OnPropertyChanged(nameof(RightMotorHallTypeIndex)); } }
@@ -332,6 +362,7 @@ namespace BLDC_Demo.Models
 
         private string _serialNumber = "N/A";
         public string SerialNumber { get => _serialNumber; set { _serialNumber = value; OnPropertyChanged(nameof(SerialNumber)); } }
+
 
         private string _deviceStatus = "Initial";
         public string DeviceStatus { get => _deviceStatus; set { _deviceStatus = value; OnPropertyChanged(nameof(DeviceStatus)); } }
@@ -447,6 +478,7 @@ namespace BLDC_Demo.Models
             this.HardwareRevision = string.Empty;
             this.DeviceStatus = string.Empty;
             this.SerialNumber = string.Empty;
+            this.MacAddress = string.Empty;
             this.UpStreamIP = string.Empty;
             this.DownStreamIP = string.Empty;
             this.LeftSpeed = string.Empty;
@@ -461,6 +493,9 @@ namespace BLDC_Demo.Models
             this.RightMotorHallTypeIndex = -1;
             this.LeftBrakeIndex = -1;
             this.LeftSensorNpn = this.LeftSensorNc = this.RightSensorNpn = this.RightSensorNc = -1;
+            this.CamEnable = this.CamIsRight = this.CamTransRev = this.CamTransMs = this.CamTimeoutMs = -1;
+            this.CamInBox = this.CamInHome = this.CamInUp = this.CamInDown = this.CamActiveMask = -1;
+            this.CamState = this.CamInputs = this.CamFault = this.CamCycles = -1;
             this.RightBrakeIndex = -1;
             this.IsActive = false;
             this.LeftOverCurrent = -1;

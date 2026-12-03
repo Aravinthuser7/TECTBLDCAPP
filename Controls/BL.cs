@@ -1302,6 +1302,16 @@ namespace BLDC_Demo.Controls
         private const ushort NameBase = 0x0150;
         private const int NameRegCount = 16;
         private readonly ushort[] _nameBuf = new ushort[NameRegCount];
+
+        // Card serial "TECT" + MAC first 4 + last 4 hex digits (firmware 0x0170-0x0175,
+        // 2 chars per register, first char in the high byte) and MAC (0x0178-0x017A).
+        private const ushort SerialBase = 0x0170;
+        private const int SerialRegCount = 6;
+        private readonly ushort[] _serialBuf = new ushort[SerialRegCount];
+        private const ushort MacBase = 0x0178;
+        private const int MacRegCount = 3;
+        private readonly ushort[] _macBuf = new ushort[MacRegCount];
+        private bool _hasTextSerial;   // true once the TECT serial arrived: ignore old numeric 0x0026
         public event Action OnDisconnected;
 
         // Fires the INSTANT a drop is detected (before any reconnect
@@ -1614,6 +1624,44 @@ namespace BLDC_Demo.Controls
                     }
                     return;
                 }
+                if (regAddr >= SerialBase && regAddr < SerialBase + SerialRegCount)
+                {
+                    _serialBuf[regAddr - SerialBase] = val;
+                    if (regAddr == SerialBase + SerialRegCount - 1)   // last register arrived
+                    {
+                        var sb = new System.Text.StringBuilder();
+                        foreach (ushort r in _serialBuf)
+                        {
+                            char hi = (char)(r >> 8), lo = (char)(r & 0xFF);
+                            if (hi == (char)0) break;
+                            sb.Append(hi);
+                            if (lo == (char)0) break;
+                            sb.Append(lo);
+                        }
+                        if (sb.Length > 0)
+                        {
+                            _hasTextSerial = true;
+                            string serial = sb.ToString();
+                            if (device.SerialNumber != serial)
+                                device.SerialNumber = serial;
+                        }
+                    }
+                    return;
+                }
+                if (regAddr >= MacBase && regAddr < MacBase + MacRegCount)
+                {
+                    _macBuf[regAddr - MacBase] = val;
+                    if (regAddr == MacBase + MacRegCount - 1)         // last register arrived
+                    {
+                        string mac = string.Format("{0:X2}:{1:X2}:{2:X2}:{3:X2}:{4:X2}:{5:X2}",
+                            _macBuf[0] >> 8, _macBuf[0] & 0xFF,
+                            _macBuf[1] >> 8, _macBuf[1] & 0xFF,
+                            _macBuf[2] >> 8, _macBuf[2] & 0xFF);
+                        if (device.MacAddress != mac)
+                            device.MacAddress = mac;
+                    }
+                    return;
+                }
                 switch (regAddr)
                 {
                     case 0x0020:
@@ -1635,8 +1683,9 @@ namespace BLDC_Demo.Controls
                     case 0x0025:
                         device.DownStreamIP = val.ToString();
                         break;
-                    case 0x0026:
-                        device.SerialNumber = val.ToString();
+                    case 0x0026:   // old numeric serial: only for firmware without the TECT serial
+                        if (!_hasTextSerial)
+                            device.SerialNumber = val.ToString();
                         break;
                     case 0x0040: // ZPA MODE: 0 = inactive, 1 = active
                         device.ZpaMode = val;
@@ -1679,6 +1728,49 @@ namespace BLDC_Demo.Controls
                         break;
                     case 0x0064: // Right sensor contact echo (1 = NC, 0 = NO)
                         device.RightSensorNc = val;
+                        break;
+                    // ================== CAM / TRANS STATION ==================
+                    case 0x01A0:
+                        device.CamEnable = val;
+                        break;
+                    case 0x01A1:
+                        device.CamIsRight = val;
+                        break;
+                    case 0x01A2:
+                        device.CamTransRev = val;
+                        break;
+                    case 0x01A3:
+                        device.CamTransMs = val;
+                        break;
+                    case 0x01A4:
+                        device.CamTimeoutMs = val;
+                        break;
+                    case 0x01A5:
+                        device.CamInBox = val;
+                        break;
+                    case 0x01A6:
+                        device.CamInHome = val;
+                        break;
+                    case 0x01A7:
+                        device.CamInUp = val;
+                        break;
+                    case 0x01A8:
+                        device.CamInDown = val;
+                        break;
+                    case 0x01A9:
+                        device.CamActiveMask = val;
+                        break;
+                    case 0x01B0:
+                        device.CamState = val;
+                        break;
+                    case 0x01B1:
+                        device.CamInputs = val;
+                        break;
+                    case 0x01B2:
+                        device.CamFault = val;
+                        break;
+                    case 0x01B3:
+                        device.CamCycles = val;
                         break;
                     case 0x0001: // Left Hall Type
                         device.LeftMotorHallTypeIndex = val;

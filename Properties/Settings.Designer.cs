@@ -25,7 +25,7 @@ namespace BLDC_Demo.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("192.168.1.20")]
+        [global::System.Configuration.DefaultSettingValueAttribute("192.168.1.")]
         public string LastTcpIpAddress {
             get {
                 return ((string)(this["LastTcpIpAddress"]));

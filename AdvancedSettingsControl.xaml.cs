@@ -11,6 +11,7 @@ namespace BLDC_Demo
         private Motor_Type _motor_type;
         //private ZMP_MODE _zmp_mode;
         private Sensor _sensor;
+        private CamTransControl _camTrans;
         //private Firmwareupload _firmwareupload;
         public AdvancedSettingsControl()
         {
@@ -73,6 +74,16 @@ namespace BLDC_Demo
                             BLLogic = (System.Windows.Application.Current.MainWindow as MainWindow)?.BLLogic
                         };
                     SensorContent.Content = _sensor;
+                    break;
+
+                case 3:
+                    if (CamTransContent == null) return;
+                    if (_camTrans == null)
+                        _camTrans = new CamTransControl
+                        {
+                            BLLogic = (System.Windows.Application.Current.MainWindow as MainWindow)?.BLLogic
+                        };
+                    CamTransContent.Content = _camTrans;
                     break;
             }
         }

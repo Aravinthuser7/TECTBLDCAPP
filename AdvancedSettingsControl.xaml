@@ -47,16 +47,6 @@
                                    VerticalAlignment="Center"/>
                     </StackPanel>
 
-                    <Border Grid.Column="2"
-                            Background="#E4EAF6"
-                            CornerRadius="4"
-                            Padding="10,3"
-                            Margin="0,0,8,0">
-
-                    </Border>
-
-
-
                     <!--<Button Grid.Column="6"
                             x:Name="BtnRefresh"
                             Content="⟳  Refresh"
@@ -125,6 +115,9 @@
                 </TabItem>-->
                 <TabItem Header="Sensor" Style="{StaticResource NavTab}">
                     <ContentControl x:Name="SensorContent"/>
+                </TabItem>
+                <TabItem Header="Cam / Trans" Style="{StaticResource NavTab}">
+                    <ContentControl x:Name="CamTransContent"/>
                 </TabItem>
                 <!--<TabItem Header="Connections" Style="{StaticResource NavTab}">
                     <ContentControl x:Name="ConnectionsContent"/>

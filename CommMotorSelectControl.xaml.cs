@@ -1,4 +1,3 @@
-
 ////////////using System;
 ////////////using System.IO;
 ////////////using System.Windows;
@@ -2201,18 +2200,6 @@ namespace BLDC_Demo
         private bool _isRunning = false;
         private void TripleStateButton_Click(object sender, RoutedEventArgs e)
         {
-            string ip = $"{TcpIpOctet1_BW.Text}.{TcpIpOctet2_BW.Text}.{TcpIpOctet3_BW.Text}.{TcpIpOctet4_BW.Text}".Trim();
-
-            // ── Reject bad input before touching settings/BLLogic ───
-            if (!IsValidIp(ip, out string ipError))
-            {
-                MessageBox.Show(
-                    $"Please enter a valid IP address.\n{ipError}",
-                    "Invalid IP",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-                return;
-            }
             _isRunning = !_isRunning;
 
             BLLogic?.SendWriteCommand(0x0098, (ushort)(_isRunning ? 1 : 0));
