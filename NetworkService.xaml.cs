@@ -1,5 +1,4 @@
-﻿
-////////////////using BLDC_Demo.Controls;
+﻿////////////////using BLDC_Demo.Controls;
 ////////////////using Microsoft.Win32;
 ////////////////using System;
 ////////////////using System.Collections.Generic;
@@ -14342,6 +14341,7 @@ namespace BLDC_Demo
     public class NetworkModule
     {
         public string SerialNumber { get; set; } = string.Empty;
+        public string MacAddress { get; set; } = string.Empty;
         public string StationName { get; set; } = string.Empty;
         public string IpAddress { get; set; } = string.Empty;
         public string Mask { get; set; } = string.Empty;
@@ -14558,6 +14558,7 @@ namespace BLDC_Demo
                 string connectedIp = null;
                 string connectedName = null;
                 string connectedSerial = null;
+                string connectedMac = null;
                 bool isLiveConnection = false;
 
                 if (Application.Current.MainWindow is MainWindow mw0)
@@ -14577,6 +14578,7 @@ namespace BLDC_Demo
                             connectedIp = d0.IpAddress;
                             connectedName = d0.StationName;
                             connectedSerial = d0.SerialNumber;
+                            connectedMac = d0.MacAddress;
                         }
                         else
                         {
@@ -14598,6 +14600,7 @@ namespace BLDC_Demo
                         IpAddress = connectedIp,
                         StationName = connectedName ?? string.Empty,
                         SerialNumber = string.IsNullOrEmpty(connectedSerial) ? "-" : connectedSerial,
+                        MacAddress = connectedMac ?? string.Empty,
                         FirmwareRev = "1.0.0",
                         Mask = "255.255.255.0",
                         Position = "—"
@@ -14614,7 +14617,11 @@ namespace BLDC_Demo
                     {
                         foreach (NetworkModule m in modules)
                             if (m.IpAddress == dev.IpAddress)
+                            {
                                 m.SerialNumber = dev.SerialNumber;
+                                if (!string.IsNullOrEmpty(dev.MacAddress))
+                                    m.MacAddress = dev.MacAddress;
+                            }
                     }
                 }
 
@@ -14675,27 +14682,48 @@ namespace BLDC_Demo
                 }
             }
 
-            // Read the station name from each found device (in parallel)
+            // Read station name, serial number and MAC from each found device (in parallel)
             Parallel.ForEach(found, m =>
             {
-                m.StationName = (m.IpAddress == connectedIp)
-                    ? (connectedName ?? string.Empty)
-                    : ReadStationName(m.IpAddress);
+                if (m.IpAddress == connectedIp)
+                {
+                    m.StationName = connectedName ?? string.Empty;   // serial/MAC: filled from BLLogic
+                    return;
+                }
+                CardInfo info = ReadCardInfo(m.IpAddress);
+                m.StationName = info.Name;
+                if (!string.IsNullOrEmpty(info.Serial)) m.SerialNumber = info.Serial;
+                m.MacAddress = info.Mac;
             });
 
             return found;
         }
 
-        // Opens a short connection, sends the poll command, and collects
-        // registers 0x0150 - 0x015F to build the station name.
-        private static string ReadStationName(string ip)
+        private sealed class CardInfo
         {
+            public string Name = string.Empty;
+            public string Serial = string.Empty;
+            public string Mac = string.Empty;
+        }
+
+        // Card registers sent by the firmware together with the name
+        private const ushort REG_SERIAL_START = 0x0170;   // 0x0170 - 0x0175, 12 chars
+        private const int SERIAL_REG_COUNT = 6;
+        private const ushort REG_MAC_START = 0x0178;   // 0x0178 - 0x017A, 6 bytes
+        private const int MAC_REG_COUNT = 3;
+
+        // Opens a short connection, sends the poll command, and collects the
+        // registers 0x0150-0x015F (station name), 0x0170-0x0175 (serial) and
+        // 0x0178-0x017A (MAC).
+        private static CardInfo ReadCardInfo(string ip)
+        {
+            var info = new CardInfo();
             try
             {
                 using (var client = new TcpClient())
                 {
                     var r = client.BeginConnect(ip, DEFAULT_MODBUS_PORT, null, null);
-                    if (!r.AsyncWaitHandle.WaitOne(1500)) return string.Empty;
+                    if (!r.AsyncWaitHandle.WaitOne(1500)) return info;
                     client.EndConnect(r);
 
                     using (NetworkStream stream = client.GetStream())
@@ -14711,12 +14739,17 @@ namespace BLDC_Demo
                         stream.Write(poll, 0, poll.Length);
                         stream.Flush();
 
-                        ushort[] regs = new ushort[NAME_REG_COUNT];
-                        int received = 0;   // bit mask: one bit per register
-                        int allBits = (1 << NAME_REG_COUNT) - 1;
+                        ushort[] nameRegs = new ushort[NAME_REG_COUNT];
+                        ushort[] serialRegs = new ushort[SERIAL_REG_COUNT];
+                        ushort[] macRegs = new ushort[MAC_REG_COUNT];
+                        int gotName = 0, gotSerial = 0, gotMac = 0;   // bit masks
+                        int nameAll = (1 << NAME_REG_COUNT) - 1;
+                        int serialAll = (1 << SERIAL_REG_COUNT) - 1;
+                        int macAll = (1 << MAC_REG_COUNT) - 1;
                         DateTime deadline = DateTime.UtcNow.AddSeconds(4);
 
-                        while (DateTime.UtcNow < deadline && received != allBits)
+                        while (DateTime.UtcNow < deadline &&
+                               (gotName != nameAll || gotSerial != serialAll || gotMac != macAll))
                         {
                             byte[] body = ReadModbusFrame(stream);
                             if (body == null) break;      // timeout or closed
@@ -14727,30 +14760,70 @@ namespace BLDC_Demo
 
                             if (reg >= REG_NAME_START && reg < REG_NAME_START + NAME_REG_COUNT)
                             {
-                                regs[reg - REG_NAME_START] = val;
-                                received |= 1 << (reg - REG_NAME_START);
+                                nameRegs[reg - REG_NAME_START] = val;
+                                gotName |= 1 << (reg - REG_NAME_START);
+                            }
+                            else if (reg >= REG_SERIAL_START && reg < REG_SERIAL_START + SERIAL_REG_COUNT)
+                            {
+                                serialRegs[reg - REG_SERIAL_START] = val;
+                                gotSerial |= 1 << (reg - REG_SERIAL_START);
+                            }
+                            else if (reg >= REG_MAC_START && reg < REG_MAC_START + MAC_REG_COUNT)
+                            {
+                                macRegs[reg - REG_MAC_START] = val;
+                                gotMac |= 1 << (reg - REG_MAC_START);
                             }
                         }
 
-                        if (received != allBits) return string.Empty;
-
-                        byte[] bytes = new byte[NAME_REG_COUNT * 2];
-                        for (int i = 0; i < NAME_REG_COUNT; i++)
-                        {
-                            bytes[2 * i] = (byte)(regs[i] >> 8);
-                            bytes[2 * i + 1] = (byte)(regs[i] & 0xFF);
-                        }
-
-                        string name = System.Text.Encoding.ASCII.GetString(bytes);
-                        int zero = name.IndexOf('\0');
-                        return zero >= 0 ? name.Substring(0, zero) : name;
+                        if (gotName == nameAll)
+                            info.Name = RegsToText(nameRegs);
+                        if (gotSerial == serialAll)
+                            info.Serial = RegsToText(serialRegs);
+                        if (gotMac == macAll)
+                            info.Mac = string.Format("{0:X2}:{1:X2}:{2:X2}:{3:X2}:{4:X2}:{5:X2}",
+                                macRegs[0] >> 8, macRegs[0] & 0xFF,
+                                macRegs[1] >> 8, macRegs[1] & 0xFF,
+                                macRegs[2] >> 8, macRegs[2] & 0xFF);
                     }
                 }
             }
             catch
             {
-                return string.Empty;
+                // leave whatever was read so far
             }
+            return info;
+        }
+
+        // 2 ASCII chars per register (first char in the HIGH byte), zero padded
+        private static string RegsToText(ushort[] regs)
+        {
+            byte[] bytes = new byte[regs.Length * 2];
+            for (int i = 0; i < regs.Length; i++)
+            {
+                bytes[2 * i] = (byte)(regs[i] >> 8);
+                bytes[2 * i + 1] = (byte)(regs[i] & 0xFF);
+            }
+            string text = System.Text.Encoding.ASCII.GetString(bytes);
+            int zero = text.IndexOf('\0');
+            return zero >= 0 ? text.Substring(0, zero) : text;
+        }
+
+        // Same rule as pn_station_name_from() in the firmware (modbus_server.cpp):
+        // lowercase a-z / 0-9 kept, everything else -> '-', no leading, trailing or double '-'.
+        // "Conveyor 1" -> "conveyor-1". Returns "" if nothing usable is left.
+        private static string ToProfinetStationName(string input)
+        {
+            var sb = new System.Text.StringBuilder(input.Length);
+            foreach (char ch in input)
+            {
+                char c = char.ToLowerInvariant(ch);
+                bool ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
+                if (!ok) c = '-';
+                if (c == '-' && (sb.Length == 0 || sb[sb.Length - 1] == '-')) continue;
+                sb.Append(c);
+            }
+            while (sb.Length > 0 && sb[sb.Length - 1] == '-') sb.Length--;
+            return sb.ToString();
         }
 
         // Tries twice per host, with a short gap between attempts, and a
@@ -14830,6 +14903,7 @@ namespace BLDC_Demo
             if (!(LstModules.SelectedItem is NetworkModule m)) return;
 
             TxtSerialNumber.Text = m.SerialNumber;
+            Txtmac.Text = m.MacAddress ?? string.Empty;
             SetIpFields(m.IpAddress, m.Mask, m.Gateway);
 
             if (Application.Current.MainWindow is MainWindow mainWin)
@@ -14842,6 +14916,10 @@ namespace BLDC_Demo
                     ? dev.StationName
                     : m.StationName;
                 TxtStationName.CaretIndex = TxtStationName.Text.Length;   // cursor at the end
+
+                // ── MAC of the connected card comes from the live telemetry ──
+                if (dev != null && dev.IpAddress == m.IpAddress && !string.IsNullOrEmpty(dev.MacAddress))
+                    Txtmac.Text = dev.MacAddress;
 
                 // ── Push selected module's IP into the Connect panel,
                 //    but ONLY when the app is not connected ──
@@ -14945,6 +15023,20 @@ namespace BLDC_Demo
                 }
             }
 
+            // The card stores the name as a PROFINET station name (lowercase a-z, 0-9, '-').
+            // Convert it here, exactly as the firmware does, so the app shows what the card keeps.
+            if (stationName.Length > 0)
+            {
+                string pnName = ToProfinetStationName(stationName);
+                if (pnName.Length == 0)
+                {
+                    Warn("Station name needs at least one letter or number.", "Invalid Name");
+                    return;
+                }
+                stationName = pnName;
+                TxtStationName.Text = pnName;
+            }
+
             // Optional: parse the mask's last octet (firmware only supports 255.255.255.X)
             byte maskLastOctet = 0;
             string[] maskParts = mask.Split('.');
@@ -15043,7 +15135,19 @@ namespace BLDC_Demo
 
                     SendHandshake(stream);
 
-                    // ── Station name first (the IP commit reboots the device) ──
+                    // Order matters: everything is only STAGED on the card first (each write is
+                    // answered at once, no flash access), and the commit goes LAST. The card then
+                    // saves the name + IP in one go and reboots. (Writing the name first made the
+                    // card busy / reboot before the IP octets arrived -> "No response ... 0x0136".)
+
+                    // ── IP settings (staged) ──
+                    WriteAndConfirm(stream, REG_IP_OCTET1, octet1);
+                    WriteAndConfirm(stream, REG_IP_OCTET2, octet2);
+                    WriteAndConfirm(stream, REG_IP_OCTET3, octet3);
+                    WriteAndConfirm(stream, REG_IP_OCTET4, octet4);
+                    WriteAndConfirm(stream, REG_MASK_OCTET4, maskLastOctet);
+
+                    // ── Station name (staged; applied by the commit below) ──
                     if (!string.IsNullOrEmpty(stationName))
                     {
                         byte[] buf = new byte[32];   // all zeros = padding
@@ -15056,17 +15160,9 @@ namespace BLDC_Demo
                             ushort nameValue = (ushort)((buf[2 * i] << 8) | buf[2 * i + 1]);
                             WriteAndConfirm(stream, (ushort)(REG_NAME_START + i), nameValue);
                         }
-
-                        WriteAndConfirm(stream, REG_NAME_APPLY, 1);   // 0x0160 apply name
                     }
 
-                    // ── Then the IP settings ──
-                    WriteAndConfirm(stream, REG_IP_OCTET1, octet1);
-                    WriteAndConfirm(stream, REG_IP_OCTET2, octet2);
-                    WriteAndConfirm(stream, REG_IP_OCTET3, octet3);
-                    WriteAndConfirm(stream, REG_IP_OCTET4, octet4);
-                    WriteAndConfirm(stream, REG_MASK_OCTET4, maskLastOctet);
-
+                    // ── Commit: card saves name + IP and reboots ──
                     try
                     {
                         WriteAndConfirm(stream, REG_APPLY_REBOOT, 1);
@@ -15291,60 +15387,44 @@ namespace BLDC_Demo
         // ════════════════════════════════════════════════════════
         //  UPGRADE FW
         // ════════════════════════════════════════════════════════
-        private async void BtnUpgradeFw_Click(object sender, RoutedEventArgs e)
+        // Opens the firmware upload window (FirmwareUploadControl) with the
+        // selected modules, or all discovered modules if none is selected.
+        // The upload itself goes over HTTP (port 80) - see FirmwareUpdater.cs.
+        private void BtnUpgradeFw_Click(object sender, RoutedEventArgs e)
         {
-            if (LstModules.SelectedItems.Count == 0)
-            { Warn("Select at least one module to upgrade.", "No Selection"); return; }
-
-            MessageBoxResult confirm = MessageBox.Show(
-                $"Upgrade firmware on {LstModules.SelectedItems.Count} module(s)?\n" +
-                "Do NOT power off during upgrade.",
-                "Confirm Firmware Upgrade",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
-
-            if (confirm != MessageBoxResult.Yes) return;
-
-            OpenFileDialog dlg = new OpenFileDialog
-            {
-                Title = "Select Firmware File",
-                Filter = "Firmware files (*.bin;*.fw)|*.bin;*.fw|All files (*.*)|*.*"
-            };
-
-            if (dlg.ShowDialog() != true) return;
-
-            Button btn = (Button)sender;
-            btn.IsEnabled = false;
-            TxtStatus.Text = "Firmware upgrade in progress… do not power off.";
-
-            List<NetworkModule> targets = LstModules.SelectedItems
-                .Cast<NetworkModule>()
+            List<NetworkModule> targets = (LstModules.SelectedItems.Count > 0
+                    ? LstModules.SelectedItems.Cast<NetworkModule>()
+                    : LstModules.Items.Cast<NetworkModule>())
                 .ToList();
 
-            string fwPath = dlg.FileName;
+            if (targets.Count == 0)
+            { Warn("No modules found - press Discover first.", "No Modules"); return; }
 
-            try
+            var ctrl = new FirmwareUploadControl();
+            ctrl.SetDevices(targets);
+
+            var win = new Window
             {
-                await Task.Run(() =>
+                Title = "Firmware Upgrade",
+                Content = ctrl,
+                Width = 760,
+                Height = 720,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Owner = Window.GetWindow(this),
+                ResizeMode = ResizeMode.CanResize
+            };
+            win.Closing += (s, ev) =>
+            {
+                if (ctrl.IsUploading)
                 {
-                    foreach (NetworkModule m in targets)
-                    {
-                        System.Threading.Thread.Sleep(500);
-                        m.FirmwareRev = "NEW";
-                    }
-                });
+                    Warn("An upgrade is running. Abort it first, then close the window.", "Upgrade Running");
+                    ev.Cancel = true;
+                }
+            };
+            win.ShowDialog();
 
-                LstModules.Items.Refresh();
-                TxtStatus.Text = $"Firmware upgrade complete for {targets.Count} module(s).";
-            }
-            catch (Exception ex)
-            {
-                TxtStatus.Text = $"Firmware upgrade failed: {ex.Message}";
-            }
-            finally
-            {
-                btn.IsEnabled = true;
-            }
+            LstModules.Items.Refresh();
+            TxtStatus.Text = "Firmware upgrade window closed - press Discover to refresh the list.";
         }
 
         private static void Warn(string message, string title) =>

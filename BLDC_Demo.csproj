@@ -75,6 +75,8 @@
     <Compile Include="Controls\CommRS485.cs" />
     <Compile Include="Controls\IComm.cs" />
     <Compile Include="Controls\ParamValueConverter.cs" />
+    <Compile Include="FirmwareImage.cs" />
+    <Compile Include="FirmwareUpdater.cs" />
     <Compile Include="FirmwareUploadControl.xaml.cs">
       <DependentUpon>FirmwareUploadControl.xaml</DependentUpon>
     </Compile>

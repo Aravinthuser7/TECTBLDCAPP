@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="YourNamespace.FirmwareUploadControl"
+﻿<UserControl x:Class="BLDC_Demo.FirmwareUploadControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -118,7 +118,7 @@
 
         <!-- Row 4: Note -->
         <TextBlock Grid.Row="4"
-                   Text="NOTE: You can select multiple devices via Network Services, &quot;Upgrade FW&quot; button."
+                   Text="NOTE: Upload One = the devices selected above (Ctrl/Shift for several). The file is checked first: checksum, firmware type, and that it is for the same hardware as the card."
                    Margin="0,0,0,4"
                    TextWrapping="Wrap"
                    FontSize="11"/>

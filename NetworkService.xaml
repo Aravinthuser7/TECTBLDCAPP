@@ -106,6 +106,17 @@
                     <DropShadowEffect Color="#5A6A8A" BlurRadius="14" ShadowDepth="0" Opacity="0.35"/>
                 </Button.Effect>
             </Button>
+
+            <!-- Firmware upgrade over Ethernet (selected modules, or all) -->
+            <Button Content="Upgrade FW"
+                    Style="{StaticResource SetButton}"
+                    Width="92" Height="22" Margin="6,0,0,0"
+                    ToolTip="Upload ESP32 or STM32 firmware to the selected modules (or all, if none is selected)"
+                    Click="BtnUpgradeFw_Click">
+                <Button.Effect>
+                    <DropShadowEffect Color="#5A6A8A" BlurRadius="14" ShadowDepth="0" Opacity="0.35"/>
+                </Button.Effect>
+            </Button>
         </StackPanel>
 
         <!-- ═══════ ROW 1 — Main area ═══════ -->

@@ -120,20 +120,10 @@ D:\Slack Downloads\TEC_MDR_Application\TEC_MDR_Application\obj\Debug\BLDC_Demo.c
 D:\Slack Downloads\TEC_MDR_Application\TEC_MDR_Application\obj\Debug\BLDC_Demo.csproj.CopyComplete
 D:\Slack Downloads\TEC_MDR_Application\TEC_MDR_Application\obj\Debug\BLDC_Demo.exe
 D:\Slack Downloads\TEC_MDR_Application\TEC_MDR_Application\obj\Debug\BLDC_Demo.pdb
-D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\Motorparameters.json
-D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\BLDC_Demo.exe.config
-D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\BLDC_Demo.exe
-D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\BLDC_Demo.pdb
-D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\Microsoft.Bcl.AsyncInterfaces.dll
-D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\NModbus4.dll
-D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.Buffers.dll
-D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.IO.Pipelines.dll
-D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.Memory.dll
-D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.Numerics.Vectors.dll
-D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.Runtime.CompilerServices.Unsafe.dll
-D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.Text.Encodings.Web.dll
-D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.Text.Json.dll
-D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.Threading.Tasks.Extensions.dll
+C:\Users\ivauser\AppData\Local\Temp\claude\s\441637691783\scratchpad\appbuild\Motorparameters.json
+C:\Users\ivauser\AppData\Local\Temp\claude\s\441637691783\scratchpad\appbuild\BLDC_Demo.exe.config
+C:\Users\ivauser\AppData\Local\Temp\claude\s\441637691783\scratchpad\appbuild\BLDC_Demo.exe
+C:\Users\ivauser\AppData\Local\Temp\claude\s\441637691783\scratchpad\appbuild\BLDC_Demo.pdb
 D:\iva\TECT_BLDC\Code\TEC_MDR_Application\obj\Debug\BLDC_Demo.csproj.AssemblyReference.cache
 D:\iva\TECT_BLDC\Code\TEC_MDR_Application\obj\Debug\AuxUsage.baml
 D:\iva\TECT_BLDC\Code\TEC_MDR_Application\obj\Debug\FirmwareUploadControl.baml
@@ -164,6 +154,20 @@ D:\iva\TECT_BLDC\Code\TEC_MDR_Application\obj\Debug\App.g.cs
 D:\iva\TECT_BLDC\Code\TEC_MDR_Application\obj\Debug\GeneratedInternalTypeHelper.g.cs
 D:\iva\TECT_BLDC\Code\TEC_MDR_Application\obj\Debug\BLDC_Demo_MarkupCompile.cache
 D:\iva\TECT_BLDC\Code\TEC_MDR_Application\obj\Debug\BLDC_Demo_MarkupCompile.lref
+D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\Motorparameters.json
+D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\BLDC_Demo.exe.config
+D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\BLDC_Demo.exe
+D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\BLDC_Demo.pdb
+D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\Microsoft.Bcl.AsyncInterfaces.dll
+D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\NModbus4.dll
+D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.Buffers.dll
+D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.IO.Pipelines.dll
+D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.Memory.dll
+D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.Numerics.Vectors.dll
+D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.Runtime.CompilerServices.Unsafe.dll
+D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.Text.Encodings.Web.dll
+D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.Text.Json.dll
+D:\iva\TECT_BLDC\Code\TEC_MDR_Application\bin\Debug\System.Threading.Tasks.Extensions.dll
 D:\iva\TECT_BLDC\Code\TEC_MDR_Application\obj\Debug\App.baml
 D:\iva\TECT_BLDC\Code\TEC_MDR_Application\obj\Debug\AdvancedSettingsControl.baml
 D:\iva\TECT_BLDC\Code\TEC_MDR_Application\obj\Debug\AppShellControl.baml
